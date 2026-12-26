@@ -105,7 +105,7 @@ lastAccessTime = now
 
 经常被召回的记忆重要度缓慢上升——一种使用频率的正反馈。
 
-### 边衰减（`reinforceEdge`，辅助）
+### 边衰减（`decayEdgeWeights`，辅助）
 
 ```
 被激活的边：strength = min(1.0, strength + decayRate × 0.5)

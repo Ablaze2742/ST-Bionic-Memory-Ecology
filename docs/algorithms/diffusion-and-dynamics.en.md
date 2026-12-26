@@ -105,7 +105,7 @@ lastAccessTime = now
 
 The importance of frequently recalled memories rises slowly — a positive feedback on usage frequency.
 
-### Edge decay (`reinforceEdge`, auxiliary)
+### Edge decay (`decayEdgeWeights`, auxiliary)
 
 ```
 Activated edges:   strength = min(1.0, strength + decayRate × 0.5)

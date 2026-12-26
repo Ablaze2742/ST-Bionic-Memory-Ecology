@@ -183,4 +183,37 @@ const close = (a, b, eps = 0.01) =>
   assert.equal(graph.edges[0].learnedSeq, 10);
 }
 
+// ---- panel wiring ----
+{
+  const { bindPrimingSettings, syncPrimingSettings } = await import("../ui/panel-priming-settings.js");
+  const { defaultSettings } = await import("../runtime/settings-defaults.js");
+  const shown = {};
+  syncPrimingSettings(defaultSettings, {
+    setCheckboxValue: (id, v) => (shown[id] = v),
+    setInputValue: (id, v) => (shown[id] = v),
+  });
+  assert.equal(shown["bme-setting-recall-priming-enabled"], false);
+  assert.equal(shown["bme-setting-recall-priming-weight"], 0.1);
+  assert.equal(shown["bme-setting-recall-turns-per-day"], 30);
+
+  const patches = [];
+  const binders = {};
+  const reg = (kind) => (id, ...args) => (binders[id] = { kind, cb: args.at(-1) });
+  bindPrimingSettings({
+    bindCheckbox: reg("checkbox"),
+    bindFloat: reg("float"),
+    bindNumber: reg("int"),
+    patchSettings: (p) => patches.push(p),
+  });
+  binders["bme-setting-recall-priming-enabled"].cb(true);
+  binders["bme-setting-recall-priming-decay"].cb(0.7);
+  binders["bme-setting-recall-turns-per-day"].cb(50);
+  assert.deepEqual(patches, [
+    { recallEnablePriming: true },
+    { recallPrimingDecay: 0.7 },
+    { recallTurnsPerDay: 50 },
+  ]);
+  assert.equal(binders["bme-setting-recall-turns-per-day"].kind, "int");
+}
+
 console.log("priming-dynamics tests passed");

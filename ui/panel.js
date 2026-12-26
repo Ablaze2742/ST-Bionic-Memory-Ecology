@@ -18,10 +18,8 @@ import { getNodeDisplayName } from "../graph/node-labels.js";
 import { normalizeMemoryScope } from "../graph/memory-scope.js";
 import { listKnowledgeOwners } from "../graph/knowledge-state.js";
 import { getHostUserAliasHints } from "../runtime/user-alias-utils.js";
-import {
-  normalizeStoryTime,
-  normalizeStoryTimeSpan,
-} from "../graph/story-timeline.js";
+import { normalizeStoryTime, normalizeStoryTimeSpan } from "../graph/story-timeline.js";
+import { bindPrimingSettings, syncPrimingSettings } from "./panel-priming-settings.js";
 import {
   compareSummaryEntriesForDisplay,
   getActiveSummaryEntries,
@@ -7849,6 +7847,7 @@ function _refreshConfigTab() {
     "bme-setting-recall-lexical-boost-enabled",
     settings.recallEnableLexicalBoost ?? true,
   );
+  syncPrimingSettings(settings, { setCheckboxValue: _setCheckboxValue, setInputValue: _setInputValue });
   _setCheckboxValue(
     "bme-setting-recall-temporal-links-enabled",
     settings.recallEnableTemporalLinks ?? true,
@@ -8358,6 +8357,7 @@ function _bindConfigControls() {
   bindCheckbox("bme-setting-recall-lexical-boost-enabled", (checked) => {
     _patchSettings({ recallEnableLexicalBoost: checked });
   });
+  bindPrimingSettings({ bindCheckbox, bindFloat, bindNumber, patchSettings: _patchSettings });
   bindCheckbox("bme-setting-recall-temporal-links-enabled", (checked) => {
     _patchSettings({ recallEnableTemporalLinks: checked });
   });

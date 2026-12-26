@@ -137,9 +137,9 @@ Backend index mode reuses SillyTavern's embedding provider:
 | 启用反思 | `true` | Periodically summarize long-term trends |
 | 启用自动压缩 | `true` | Compress similar memories by extraction cycle |
 
-### Priming (experimental, no panel controls yet)
+### Priming (experimental)
 
-Change these keys in the settings file. The unit of time is the chat turn (1 message = 1 turn). For the underlying math, see [`../algorithms/diffusion-and-dynamics.md`](../algorithms/diffusion-and-dynamics.en.md).
+Set in the panel under Config → Recall → "Priming (experimental)"; the table also lists the underlying setting keys. The unit of time is the chat turn (1 message = 1 turn). For the underlying math, see [`../algorithms/diffusion-and-dynamics.md`](../algorithms/diffusion-and-dynamics.en.md).
 
 | Setting key | Default | Notes |
 | --- | --- | --- |

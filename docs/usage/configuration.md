@@ -137,9 +137,9 @@ Embedding 是智能召回的核心。
 | 启用反思 | `true` | 周期性总结长期趋势 |
 | 启用自动压缩 | `true` | 按提取周期压缩同类记忆 |
 
-### 启动效应（实验性，面板暂无控件）
+### 启动效应（实验性）
 
-下列设置键在设置文件里修改。时间单位是聊天 turn（1 条消息 = 1 turn）。原理见 [`../algorithms/diffusion-and-dynamics.md`](../algorithms/diffusion-and-dynamics.md)。
+在面板「配置 → 召回」的“启动效应（实验性）”分组中设置；下表同时列出对应的设置键。时间单位是聊天 turn（1 条消息 = 1 turn）。原理见 [`../algorithms/diffusion-and-dynamics.md`](../algorithms/diffusion-and-dynamics.md)。
 
 | 设置键 | 默认 | 说明 |
 | --- | --- | --- |

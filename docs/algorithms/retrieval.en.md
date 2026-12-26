@@ -90,7 +90,7 @@ Candidate pool size `llmCandidatePool=30`.
 
 ## 12. Access reinforcement and probabilistic recall
 
-- **Access reinforcement** (`reinforceAccessBatch`): selected nodes get `accessCount += 1`, `importance += 0.1` (capped at 10), and `lastAccessTime` is updated. See [`diffusion-and-dynamics.md`](diffusion-and-dynamics.en.md).
+- **Access reinforcement** (`reinforceAccessBatch`): selected nodes get `accessCount += 1`, the recall turn is recorded in `accessSeqs`, and `lastAccessTime` is updated; `importance` is no longer changed by recall. See [`diffusion-and-dynamics.md`](diffusion-and-dynamics.en.md).
 - **Probabilistic recall** (`enableProbRecall`, off by default): in addition to the selected nodes, take the top 3 by importance from active non-synopsis/rule nodes with `importance >= 6`, and include each additionally with probability `probRecallChance` (clamped to `[0.01, 0.5]`).
 
 > Note: there is no random decision about "whether to run recall" — whether recall runs is determined only by deterministic gates (skipped when there is no graph / not enabled / empty chat / no user input / graph unreadable / history recovery not ready). "Probability" applies only to the injection of extra memories.

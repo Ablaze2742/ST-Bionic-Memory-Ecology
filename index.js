@@ -293,7 +293,7 @@ import {
   refreshHostCapabilitySnapshot,
 } from "./host/adapter/index.js";
 import { estimateTokens, formatInjection } from "./retrieval/injector.js";
-import { reinforceAccessBatch } from "./retrieval/dynamics.js";
+import { buildPrimingRetrieveOptions, reinforceAccessBatch, resolveCurrentTurn } from "./retrieval/dynamics.js";
 import { fetchMemoryLLMModels, testLLMConnection } from "./llm/llm.js";
 import { getNodeDisplayName } from "./graph/node-labels.js";
 import { showManagedBmeNotice } from "./ui/notice.js";
@@ -15995,9 +15995,8 @@ function applyRecallInjection(settings, recallInput, recentMessages, result, pre
   const presented = getMemoryTaskPresentationBindings(presentation);
   if (result?.meta?.retrieval?.agent?.mode === "graph-backed") {
     reinforceAccessBatch(
-      (result?.selectedNodeIds || [])
-        .map((nodeId) => getNode(conversationWorkspace.graph, nodeId))
-        .filter(Boolean),
+      (result?.selectedNodeIds || []).map((nodeId) => getNode(conversationWorkspace.graph, nodeId)).filter(Boolean),
+      resolveCurrentTurn(getContext()?.chat?.length, conversationWorkspace.graph),
     );
   }
   const injectionResult = applyRecallInjectionController(
@@ -16074,6 +16073,7 @@ function buildRecallRetrieveOptions(settings, context) {
       settings.recallContextPreviousUserWeight ?? 0.1,
     enableLexicalBoost: settings.recallEnableLexicalBoost ?? true,
     lexicalWeight: settings.recallLexicalWeight ?? 0.18,
+    ...buildPrimingRetrieveOptions(settings, context),
     teleportAlpha: settings.recallTeleportAlpha ?? 0.15,
     enableTemporalLinks: settings.recallEnableTemporalLinks ?? true,
     temporalLinkStrength: settings.recallTemporalLinkStrength ?? 0.2,

@@ -629,14 +629,28 @@ export async function compressAll(
  * 评估每个节点的保留价值，低于阈值的归档（遗忘）
  *
  * @param {object} graph - 图状态
- * @param {object} settings - 包含 forgetThreshold 的设置
+ * @param {object} settings - 包含 forgetThreshold 的设置；可选 currentTurn / recallTurnsPerDay / forgetGraceTurns
  * @returns {{forgotten: number}} 本次遗忘的节点数
  */
 export function sleepCycle(graph, settings) {
   const threshold = settings.forgetThreshold ?? 0.5;
   const nodes = getActiveNodes(graph);
-  const now = Date.now();
+  // 时间单位是聊天 turn（1 条消息 = 1 turn），不是真实时间：
+  // 离开聊天一周不会让记忆变老。"现在" = 图谱已处理到的最新楼层。
+  const nowTurn = Number.isFinite(Number(settings.currentTurn))
+    ? Number(settings.currentTurn)
+    : Number(graph?.lastProcessedSeq);
+  const turnsPerDay = Math.max(
+    1,
+    Number(settings.recallTurnsPerDay ?? settings.turnsPerDay) || 30,
+  );
+  const graceTurns = Number.isFinite(Number(settings.forgetGraceTurns))
+    ? Number(settings.forgetGraceTurns)
+    : 10;
   let forgotten = 0;
+
+  // 没有可用的 turn（例如还没提取过任何楼层）时不遗忘任何东西
+  if (!Number.isFinite(nowTurn) || nowTurn < 0) return { forgotten };
 
   for (const node of nodes) {
     // 跳过常驻类型（synopsis, rule 等重要节点不应被遗忘）
@@ -648,13 +662,14 @@ export function sleepCycle(graph, settings) {
       continue;
     // 跳过高重要性节点
     if (node.importance >= 8) continue;
-    // 跳过最近创建的节点（< 1 小时）
-    if (now - node.createdTime < 3600000) continue;
+
+    const ageTurns = Math.max(0, nowTurn - (Number(node.seq) || 0));
+    // 跳过最近创建的节点（宽限期 10 turn）
+    if (ageTurns < graceTurns) continue;
 
     // 计算保留价值 = importance × recency × (1 + accessFreq)
-    const ageHours = (now - node.createdTime) / 3600000;
-    const recency = 1 / (1 + Math.log10(1 + ageHours));
-    const accessFreq = node.accessCount / Math.max(1, ageHours / 24);
+    const recency = 1 / (1 + Math.log10(1 + ageTurns));
+    const accessFreq = (node.accessCount || 0) / Math.max(1, ageTurns / turnsPerDay);
     const retentionValue = (node.importance / 10) * recency * (1 + accessFreq);
 
     if (retentionValue < threshold) {

@@ -1,6 +1,6 @@
 import { buildTemporalAdjacencyMap, getActiveNodes, getNode } from "../graph/graph.js";
 import { findSimilarNodesByText, validateVectorConfig } from "../vector/vector-index.js";
-import { hybridScore } from "./dynamics.js";
+import { hybridScore, primingScore, resolveCurrentTurn } from "./dynamics.js";
 import { diffuseAndRank } from "./diffusion.js";
 import { mergeVectorResults, splitIntentSegments } from "./retrieval-enhancer.js";
 import { runLimited } from "../runtime/concurrency.js";
@@ -534,6 +534,13 @@ export async function rankNodesForTaskContext({
   );
   const maxTextLength = clampPositiveInt(options.maxTextLength, 400, 32);
   const weights = options.weights ?? {};
+  const currentTurn = resolveCurrentTurn(options.currentTurn, graph);
+  const turnsPerDay = clampPositiveInt(options.turnsPerDay, 30);
+  const enablePriming = options.enablePriming ?? false;
+  const primingWeight = clampRange(options.primingWeight, 0.1, 0, 10);
+  const primingDecay = clampRange(options.primingDecay, 0.5, 0, 5);
+  const enableLearnedLinks = options.enableLearnedLinks ?? false;
+  const learnedLinkLambda = clampRange(options.learnedLinkLambda, 0.995, 0, 1);
   const activeNodes = Array.isArray(options.activeNodes)
     ? options.activeNodes.filter((node) => node && !node.archived)
     : getActiveNodes(graph).filter((node) => node && !node.archived);
@@ -679,6 +686,9 @@ export async function rankNodesForTaskContext({
       const adjacencyMap = buildTemporalAdjacencyMap(graph, {
         includeTemporalLinks: enableTemporalLinks,
         temporalLinkStrength,
+        enableLearnedLinks,
+        currentTurn,
+        learnedLambda: learnedLinkLambda,
       });
       diagnostics.temporalSyntheticEdgeCount =
         Number(adjacencyMap?.syntheticEdgeCount) || 0;
@@ -735,10 +745,18 @@ export async function rankNodesForTaskContext({
         lexicalScore,
         importance: node.importance,
         createdTime: node.createdTime,
+        seq: node.seq,
+        currentTurn,
+        turnsPerDay,
+        priming:
+          enablePriming && currentTurn !== undefined
+            ? primingScore(node, currentTurn, primingDecay)
+            : 0,
       },
       {
         ...weights,
         lexicalWeight: enableLexicalBoost ? lexicalWeight : 0,
+        primingWeight: enablePriming ? primingWeight : 0,
       },
     );
 

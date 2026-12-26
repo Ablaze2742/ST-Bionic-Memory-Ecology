@@ -917,6 +917,12 @@ const retrieve = await loadRetrieve({
     importance = 0,
   }) => graphScore + vectorScore + lexicalScore + importance,
   reinforceAccessBatch() {},
+  resolveCurrentTurn: (explicit) => (Number.isFinite(Number(explicit)) ? Number(explicit) : undefined),
+  primingScore: () => 0,
+  recordAccessTurn() {},
+  strengthenCoRecalledEdges() {},
+  markGraphPersistNodeUpsert() {},
+  markGraphPersistEdgeUpsert() {},
   validateVectorConfig() {
     return { valid: true };
   },

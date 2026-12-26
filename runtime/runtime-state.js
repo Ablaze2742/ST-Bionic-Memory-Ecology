@@ -1858,6 +1858,24 @@ function applyJournalStateBefore(graph, stateBefore = {}) {
   graph.lastProcessedSeq = historyState.lastProcessedAssistantFloor;
 }
 
+/**
+ * 回滚后清理 priming 历史：丢弃发生在变动点之后的召回 turn，
+ * 并把边的 learnedSeq 钳到变动点（learned 数值本身无法逐次撤销）。
+ */
+function pruneRecallHistoryAfterTurn(graph, changeTurn) {
+  const turn = Number(changeTurn);
+  if (!Number.isFinite(turn)) return;
+  for (const node of graph?.nodes || []) {
+    if (!Array.isArray(node?.accessSeqs)) continue;
+    node.accessSeqs = node.accessSeqs.filter((s) => Number(s) <= turn);
+  }
+  for (const edge of graph?.edges || []) {
+    if (Number.isFinite(Number(edge?.learnedSeq)) && edge.learnedSeq > turn) {
+      edge.learnedSeq = turn;
+    }
+  }
+}
+
 export function rollbackBatch(graph, journal) {
   if (!graph || !journal) return graph;
 
@@ -1891,6 +1909,7 @@ export function rollbackBatch(graph, journal) {
   }
 
   applyJournalStateBefore(graph, journal.stateBefore || {});
+  pruneRecallHistoryAfterTurn(graph, journal?.processedRange?.[0]);
   sanitizeGraphReferences(graph);
   markGraphPersistFullSnapshotRequired(graph, "rollback-batch", "runtime.batch-journal");
   return graph;

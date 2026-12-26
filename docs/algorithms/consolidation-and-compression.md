@@ -60,14 +60,16 @@
 
 `sleepCycle()`（`compressor.js`）。自动触发：`enableSleepCycle`（默认 false）且 `extractionCount % sleepEveryN === 0`（默认 10）。
 
-跳过：`synopsis`/`rule`/`thread` 类型、`importance >= 8`、创建不足 1 小时的节点。
+时间单位是聊天 turn（1 条消息 = 1 turn），不是真实时间：“现在”是图谱已处理到的最新楼层（`graph.lastProcessedSeq`，也可由 `settings.currentTurn` 覆盖），所以离开聊天一周不会让记忆变老。没有可用 turn 时不遗忘任何节点。
 
-保留价值计算：
+跳过：`synopsis`/`rule`/`thread` 类型、`importance >= 8`、来源楼层距现在不足 10 turn 的节点（宽限期，可用 `forgetGraceTurns` 调整）。
+
+保留价值计算（`k = recallTurnsPerDay`，默认 30）：
 
 ```
-ageHours       = (now - createdTime) / 3600000
-recency        = 1 / (1 + log10(1 + ageHours))
-accessFreq     = accessCount / max(1, ageHours / 24)
+ageTurns       = max(0, nowTurn - node.seq)
+recency        = 1 / (1 + log10(1 + ageTurns))
+accessFreq     = accessCount / max(1, ageTurns / k)
 retentionValue = (importance / 10) × recency × (1 + accessFreq)
 ```
 

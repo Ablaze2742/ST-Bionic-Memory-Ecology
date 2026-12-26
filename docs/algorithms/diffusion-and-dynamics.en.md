@@ -59,7 +59,7 @@ Implemented in `retrieval/dynamics.js`.
 ### Formula
 
 ```
-FinalScore = (normGraph×α + normVec×β + normLexical×δ + normImportance×γ) / totalWeight × TimeDecay
+FinalScore = (normGraph×α + normVec×β + normLexical×δ + normImportance×γ + priming×ε) / totalWeight × TimeDecay
 ```
 
 > Note: the formula in the header comment of `dynamics.js` omits the lexical score; the actual code includes `lexicalScore` (when lexical enhancement is enabled).
@@ -72,6 +72,7 @@ FinalScore = (normGraph×α + normVec×β + normLexical×δ + normImportance×γ
 | `vectorWeight` (β) | 0.3 | Vector similarity |
 | `importanceWeight` (γ) | 0.1 | Node importance |
 | `lexicalWeight` (δ) | 0 (normal recall defaults to 0.18) | Lexical match |
+| `primingWeight` (ε) | 0 (defaults to 0.1 once priming is enabled) | ACT-R priming score (see below) |
 
 ### Normalization
 
@@ -85,13 +86,15 @@ normImportance = clamp(importance / 10.0, 0, 1)
 ### Time decay
 
 ```
-deltaDays = max(0, (now - createdTime) / milliseconds-per-day)
+deltaDays = max(0, (t - node.seq) / k)        // k = recallTurnsPerDay; by default 30 turns count as one "day"
 factor    = 0.8 + 0.2 / (1 + ln(1 + deltaDays))
 ```
 
-The newer the memory, the closer the decay factor is to 1; the older, the closer to 0.8 (it never decays to 0, leaving a floor).
+The newer the memory, the closer the decay factor is to 1; the older, the closer to 0.8 (it never decays to 0, leaving a floor). Decay is counted in chat turns, not real time: leaving a chat for a week does not make memories older. Only when the current turn is unavailable does it fall back to the old wall-clock formula (`timeDecayFactor`).
 
-## Access reinforcement and edge decay
+## Access reinforcement, priming, and link learning
+
+> The unit of time is the **chat turn**: one SillyTavern message (floor) = 1 turn, with user and AI messages counted separately. `node.seq` is the floor a node came from; the "current turn" is `chat.length` at recall time (falling back to `graph.lastProcessedSeq + 1`).
 
 ### Access reinforcement (`reinforceAccess`)
 
@@ -99,13 +102,40 @@ For nodes selected by recall:
 
 ```
 accessCount += 1
-importance   = min(10, (importance || 5) + 0.1)
-lastAccessTime = now
+lastAccessTime = now          // display only
+accessSeqs.push(t)            // once per turn, most recent 30 kept
 ```
 
-The importance of frequently recalled memories rises slowly — a positive feedback on usage frequency.
+`importance` stays the value the extraction LLM assigned and is **no longer** raised by recall (the old +0.1 per recall leaked into active forgetting, compression, and probabilistic recall). A node without `accessSeqs` uses its own `seq` as its first exposure. Nodes pulled in by probabilistic recall are also recorded when priming is enabled.
 
-### Edge decay (`decayEdgeWeights`, auxiliary)
+### Base-level activation (ACT-R, optional)
+
+When `recallEnablePriming` (default false) is enabled, hybrid scoring gains one priming term:
+
+```
+B_i = ln Σ_k (t - s_k + 1)^(-d)        // s_k = accessSeqs; entries with s_k > t are ignored; d defaults to 0.5
+priming = 1 / (1 + e^{-(B + 1)})       // logistic centred at -1, squashed to 0–1
+```
+
+`primingWeight` (default 0.1) enters both numerator and denominator of the weighted average; a node with no valid exposure gets priming = 0. Typical values: recalled every turn for the last 10 turns B≈1.61 → 0.93; recalled once 1 turn ago B≈-0.35 → 0.66; 100 turns ago → 0.21; 1000 turns ago → 0.08.
+
+> Risk: recall raises B and a higher B wins more recalls, so over a long chat a few memories can crowd out the rest. If the same few memories show up almost every turn, lower `recallPrimingWeight` or raise `recallPrimingDecay`.
+
+### Link learning (Hebbian, optional)
+
+When `recallEnableLearnedLinks` (default false) is enabled, at the end of each recall, two selected nodes that are already joined by an active link give that link a separate `learned` strength:
+
+```
+learned    = min(1, learned × λ^(t - learnedSeq) + η)    // η = 0.02, λ = 0.995
+learnedSeq = t
+effective  = min(1, strength + learned × λ^(t - learnedSeq))
+```
+
+- The original `edge.strength` (set on purpose by the extraction LLM) is never modified; diffusion uses the effective strength when it builds the adjacency map.
+- Decay is lazy (computed by turns when a link is read), so no pass over all links is needed. `learned` halves in about 138 turns.
+- `contradicts` inhibitory edges (edgeType 255) and invalidated edges are skipped.
+
+### Edge decay (`decayEdgeWeights`, legacy helper)
 
 ```
 Activated edges:   strength = min(1.0, strength + decayRate × 0.5)
@@ -113,4 +143,8 @@ Unactivated edges: strength = max(0.1, strength - decayRate)
 Default decayRate = 0.02
 ```
 
-> Note: this edge-decay helper is not called anywhere in the current main retrieval/write paths; it is a reserved capability.
+> Note: this function is still in the code but the main retrieval/write paths do not call it — it would weaken every unactivated link on each call, including the `updates` (0.9) and `temporal_update` (0.95) links the extraction LLM set on purpose. Link learning replaces it with the separate `learned` field.
+
+### Rollback
+
+A floor rollback (`rollbackBatch`) drops `accessSeqs` entries past the change point and clamps `learnedSeq` to it; the `learned` magnitude itself cannot be undone step by step. A full rebuild re-extracts every memory and loses all recall history.

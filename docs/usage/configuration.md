@@ -137,6 +137,21 @@ Embedding 是智能召回的核心。
 | 启用反思 | `true` | 周期性总结长期趋势 |
 | 启用自动压缩 | `true` | 按提取周期压缩同类记忆 |
 
+### 启动效应（实验性，面板暂无控件）
+
+下列设置键在设置文件里修改。时间单位是聊天 turn（1 条消息 = 1 turn）。原理见 [`../algorithms/diffusion-and-dynamics.md`](../algorithms/diffusion-and-dynamics.md)。
+
+| 设置键 | 默认 | 说明 |
+| --- | --- | --- |
+| `recallEnablePriming` | `false` | 在混合评分中加入 ACT-R 启动分数：常被召回且最近被召回的记忆更容易再次出现 |
+| `recallPrimingWeight` | `0.1` | 启动分数的权重 |
+| `recallPrimingDecay` | `0.5` | 衰减率 d；更大则更快淡忘 |
+| `recallEnableLearnedLinks` | `false` | 一起被召回的记忆之间已有的链接获得学习强度（不改动原始强度） |
+| `recallLearnedLinkRate` / `recallLearnedLinkLambda` | `0.02` / `0.995` | 每次共同召回的增量 / 每 turn 的衰减系数 |
+| `recallTurnsPerDay` | `30` | 多少 turn 算“一天”，用于召回时间衰减和主动遗忘 |
+
+召回不再提高节点的 `importance`；时间衰减和主动遗忘一律按聊天 turn 计算，不再受真实时间影响。
+
 ### 任务预设与正则清理
 
 任务预设类型：

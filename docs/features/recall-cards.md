@@ -1,5 +1,7 @@
 # 持久召回卡片
 
+**中文** · [English](recall-cards.en.md)
+
 召回卡片是挂在聊天消息上的 UI 元素，显示"这条消息生成时召回了哪些记忆"。它既是用户可见的透明度功能，也是 reroll 复用的存储载体。
 
 实现：`ui/recall-message-ui.js`、`ui/recall-message-ui-controller.js`、`retrieval/recall-persistence.js`。

@@ -1,5 +1,7 @@
 # 服务器集成（Authority / st-doa）
 
+**中文** · [English](server-integration.en.md)
+
 ST-BME 可以独立运行（纯前端），也可以在检测到 st-doa/Authority 服务器时自动升级到更稳定的数据平面操作。本文档说明这套自动集成。
 
 ## 核心原则

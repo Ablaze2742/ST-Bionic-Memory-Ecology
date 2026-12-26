@@ -10,7 +10,7 @@ ST-BME (Bionic Memory Ecology) is a **SillyTavern third-party frontend extension
 
 ## Documentation
 
-This README provides the complete product overview and quick entry points. Configuration details, internals, and maintenance conventions live in [`docs/`](docs/README.md):
+This README provides the complete product overview and quick entry points. Configuration details, internals, and maintenance conventions live in [`docs/`](docs/README.en.md):
 
 | What you want | Where to look |
 | --- | --- |
@@ -20,9 +20,9 @@ This README provides the complete product overview and quick entry points. Confi
 | How each feature works and its boundaries | [`docs/features/`](docs/features/) |
 | Development, testing, contribution conventions | [`docs/contributing/`](docs/contributing/) |
 
-Quick links: [Configuration](docs/usage/configuration.en.md) · [Panel guide](docs/usage/panel.en.md) · [Troubleshooting](docs/usage/troubleshooting.en.md) · [Memory model](docs/features/memory-model.md) · [History safety](docs/features/history-safety.md)
+Quick links: [Configuration](docs/usage/configuration.en.md) · [Panel guide](docs/usage/panel.en.md) · [Troubleshooting](docs/usage/troubleshooting.en.md) · [Memory model](docs/features/memory-model.en.md) · [History safety](docs/features/history-safety.en.md)
 
-> Developer docs (architecture / algorithms / features / contributing) are currently Chinese-only. The English docs cover the README and the `docs/usage/` user manual.
+> All documentation is available in English (`.en.md`) alongside the Chinese source (`.md`); two developer docs, `docs/architecture/agent-memory-vnext.md` and `docs/contributing/product-contract.md`, are English-only.
 
 ---
 
@@ -77,7 +77,7 @@ flowchart LR
 - **Read**: resolve the recall target → vector prefilter + graph diffusion + lexical boost → rank and filter by fusing multiple signals → bucketed injection into the prompt, optionally writing a persistent recall card.
 - **Safety**: a hash is recorded for each processed message; when a history change is detected, ST-BME prefers rollback-and-replay from the maintenance log, falling back to a full rebuild only when a safe rollback is not possible.
 
-> Algorithm details (formulas, parameters, thresholds) are in [`docs/algorithms/`](docs/algorithms/); architecture and data paths are in [`docs/architecture/overview.md`](docs/architecture/overview.md).
+> Algorithm details (formulas, parameters, thresholds) are in [`docs/algorithms/`](docs/algorithms/); architecture and data paths are in [`docs/architecture/overview.md`](docs/architecture/overview.en.md).
 
 ---
 
@@ -152,7 +152,7 @@ Then restart or refresh SillyTavern.
 - **History safety**: detects delete/edit/swipe, prefers rollback-and-replay, falls back to full rebuild when needed; protects against render-truncated views to avoid wrongly clearing the graph.
 - **Forward compatibility**: durable snapshots have a frozen top-level shape, tolerant parsing, and upgrade-on-read — extending the data structure means "add a field", not a big migration.
 
-> See [Storage & sync](docs/usage/storage-and-sync.en.md), [History safety](docs/features/history-safety.md), and [Data formats & forward compatibility](docs/architecture/storage-and-formats.md).
+> See [Storage & sync](docs/usage/storage-and-sync.en.md), [History safety](docs/features/history-safety.en.md), and [Data formats & forward compatibility](docs/architecture/storage-and-formats.en.md).
 
 ---
 

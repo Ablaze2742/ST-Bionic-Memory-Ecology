@@ -1,5 +1,7 @@
 # 图扩散与动态评分
 
+**中文** · [English](diffusion-and-dynamics.en.md)
+
 检索管线里两个核心数值算法：图扩散（PEDSA 扩散激活）和混合评分（含访问强化/时间衰减）。
 
 ## 图扩散（PEDSA）

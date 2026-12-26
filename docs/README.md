@@ -1,5 +1,7 @@
 # ST-BME 文档
 
+**中文** · [English](README.en.md)
+
 这里是 ST-Bionic-Memory-Ecology（ST-BME）的完整文档。仓库根目录的 [`README.md`](../README.md) 提供完整产品概览、安装和快速上手；配置、机制与维护细节在这里展开。
 
 - 想**用好插件**（配置、面板、排障、存储）→ 看 [`usage/`](#usage--使用手册)
@@ -18,36 +20,36 @@
 ### architecture/ — 架构与控制平面
 跨文件的结构、数据路径、不变量。这些内容变化慢，是理解"为什么这样组织"的入口。
 
-- [`overview.md`](architecture/overview.md) — 子系统地图 + 写入/读取/安全三条数据路径 + 完整目录结构 + 事件挂载
-- [`control-plane.md`](architecture/control-plane.md) — 身份解析、持久化状态机、必须维持的不变量
-- [`storage-and-formats.md`](architecture/storage-and-formats.md) — 存储分层、快照契约、向前兼容纪律
-- [`server-integration.md`](architecture/server-integration.md) — 三档 Authority 集成、自动降级/升级、能力探测
+- [`overview.md`](architecture/overview.md) · [EN](architecture/overview.en.md) — 子系统地图 + 写入/读取/安全三条数据路径 + 完整目录结构 + 事件挂载
+- [`control-plane.md`](architecture/control-plane.md) · [EN](architecture/control-plane.en.md) — 身份解析、持久化状态机、必须维持的不变量
+- [`storage-and-formats.md`](architecture/storage-and-formats.md) · [EN](architecture/storage-and-formats.en.md) — 存储分层、快照契约、向前兼容纪律
+- [`server-integration.md`](architecture/server-integration.md) · [EN](architecture/server-integration.en.md) — 三档 Authority 集成、自动降级/升级、能力探测
 
 ### algorithms/ — 算法原理
 核心算法"怎么算的"：参数、公式、阈值。基于真实代码编写，并标注关键文件位置。
 
-- [`retrieval.md`](algorithms/retrieval.md) — 三层混合检索：向量预筛 + 图扩散 + LLM 精排 + 多意图/DPP/残差
-- [`extraction.md`](algorithms/extraction.md) — LLM 提取管线：消息 → 结构化 → 图谱写入 → 时序边
-- [`diffusion-and-dynamics.md`](algorithms/diffusion-and-dynamics.md) — 图扩散（PEDSA）+ 混合评分 + 访问强化/衰减
-- [`consolidation-and-compression.md`](algorithms/consolidation-and-compression.md) — 记忆整合/去重 + 压缩遗忘 + 分层总结
-- [`vector-and-embedding.md`](algorithms/vector-and-embedding.md) — 向量空间身份 + 批量 embedding + 维度门禁
+- [`retrieval.md`](algorithms/retrieval.md) · [EN](algorithms/retrieval.en.md) — 三层混合检索：向量预筛 + 图扩散 + LLM 精排 + 多意图/DPP/残差
+- [`extraction.md`](algorithms/extraction.md) · [EN](algorithms/extraction.en.md) — LLM 提取管线：消息 → 结构化 → 图谱写入 → 时序边
+- [`diffusion-and-dynamics.md`](algorithms/diffusion-and-dynamics.md) · [EN](algorithms/diffusion-and-dynamics.en.md) — 图扩散（PEDSA）+ 混合评分 + 访问强化/衰减
+- [`consolidation-and-compression.md`](algorithms/consolidation-and-compression.md) · [EN](algorithms/consolidation-and-compression.en.md) — 记忆整合/去重 + 压缩遗忘 + 分层总结
+- [`vector-and-embedding.md`](algorithms/vector-and-embedding.md) · [EN](algorithms/vector-and-embedding.en.md) — 向量空间身份 + 批量 embedding + 维度门禁
 
 ### features/ — 功能解析
 每个面向用户的功能"做什么、怎么用、边界在哪"。
 
-- [`memory-model.md`](features/memory-model.md) — 节点类型、关系类型、主客观分层、故事时间线
-- [`recall-cards.md`](features/recall-cards.md) — 持久召回卡片
-- [`history-safety.md`](features/history-safety.md) — 历史变动恢复、渲染限制保护、Restore Lock
-- [`hide-and-render.md`](features/hide-and-render.md) — 隐藏旧楼层与渲染限制
-- [`ena-planner.md`](features/ena-planner.md) — ENA Planner
-- [`native-acceleration.md`](features/native-acceleration.md) — Native/WASM 灰度加速
+- [`memory-model.md`](features/memory-model.md) · [EN](features/memory-model.en.md) — 节点类型、关系类型、主客观分层、故事时间线
+- [`recall-cards.md`](features/recall-cards.md) · [EN](features/recall-cards.en.md) — 持久召回卡片
+- [`history-safety.md`](features/history-safety.md) · [EN](features/history-safety.en.md) — 历史变动恢复、渲染限制保护、Restore Lock
+- [`hide-and-render.md`](features/hide-and-render.md) · [EN](features/hide-and-render.en.md) — 隐藏旧楼层与渲染限制
+- [`ena-planner.md`](features/ena-planner.md) · [EN](features/ena-planner.en.md) — ENA Planner
+- [`native-acceleration.md`](features/native-acceleration.md) · [EN](features/native-acceleration.en.md) — Native/WASM 灰度加速
 
 ### contributing/ — 参与维护
 怎么开发、怎么测、必须遵守的约定。
 
-- [`development.md`](contributing/development.md) — 构建、测试、检查命令；分支工作流
-- [`testing.md`](contributing/testing.md) — 测试分类、ratchet 防线、依赖注入守卫
-- [`conventions.md`](contributing/conventions.md) — 注入式控制器模式、必须保持的不变量
+- [`development.md`](contributing/development.md) · [EN](contributing/development.en.md) — 构建、测试、检查命令；分支工作流
+- [`testing.md`](contributing/testing.md) · [EN](contributing/testing.en.md) — 测试分类、ratchet 防线、依赖注入守卫
+- [`conventions.md`](contributing/conventions.md) · [EN](contributing/conventions.en.md) — 注入式控制器模式、必须保持的不变量
 
 ## 维护原则（重要）
 
@@ -60,5 +62,5 @@
 ## 双语约定
 
 - **中文为源，英文跟随。** `.md` 是中文权威版，`.en.md` 是英文翻译。改文档先改中文 `.md`，再同步对应 `.en.md`。
-- 目前英文覆盖范围：根 `README`、`docs/usage/` 用户手册。`architecture/` / `algorithms/` / `features/` / `contributing/` 暂为中文，按需再加英文。
-- 英文文件里指向其它有 `.en.md` 的文档时，链到英文兄弟文件；指向暂无英文版的开发者文档时，链到中文版即可。
+- 目前英文覆盖范围：根 `README`，以及 `docs/` 下所有文档（`usage/` / `architecture/` / `algorithms/` / `features/` / `contributing/`）。`architecture/agent-memory-vnext.md` 与 `contributing/product-contract.md` 本身以英文撰写，没有中文版。
+- 英文文件里指向其它文档时，一律链到对应的英文兄弟文件（`.en.md`）；仅英文的文档直接链到其本身。

@@ -1,5 +1,7 @@
 # 图扩散与动态评分
 
+**中文** · [English](diffusion-and-dynamics.en.md)
+
 检索管线里两个核心数值算法：图扩散（PEDSA 扩散激活）和混合评分（含访问强化/时间衰减）。
 
 ## 图扩散（PEDSA）
@@ -103,7 +105,7 @@ lastAccessTime = now
 
 经常被召回的记忆重要度缓慢上升——一种使用频率的正反馈。
 
-### 边衰减（`reinforceEdge`，辅助）
+### 边衰减（`decayEdgeWeights`，辅助）
 
 ```
 被激活的边：strength = min(1.0, strength + decayRate × 0.5)

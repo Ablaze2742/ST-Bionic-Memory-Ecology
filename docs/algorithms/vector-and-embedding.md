@@ -1,5 +1,7 @@
 # 向量与 Embedding
 
+**中文** · [English](vector-and-embedding.en.md)
+
 向量是召回质量的下限。本文档说明 embedding 路径、向量空间身份、维度门禁——尤其是"换 embedding 模型导致维度变化"时如何保证不崩、不误用旧向量。
 
 实现：`vector/embedding.js`、`vector/vector-index.js`、`vector/vector-space.js`、`vector/vector-gate.js`。

@@ -1,5 +1,7 @@
 # 检索 / 召回算法
 
+**中文** · [English](retrieval.en.md)
+
 读取链路的核心：在生成前，把与当前用户输入相关的记忆召回出来、注入提示词。这是一条多阶段混合管线，不是单一算法。
 
 运行时入口是 `runRecallController()`（`retrieval/recall-controller.js`），核心检索是 `retrieve()`（`retrieval/retriever.js`）。

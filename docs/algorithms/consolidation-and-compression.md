@@ -1,5 +1,7 @@
 # 整合、压缩与分层总结
 
+**中文** · [English](consolidation-and-compression.en.md)
+
 提取后处理链路里的三个维护算法：记忆整合/去重、压缩遗忘、分层总结。它们让图谱长期保持精简、不无限膨胀。
 
 实现：`maintenance/consolidator.js`、`maintenance/compressor.js`、`maintenance/hierarchical-summary.js`。

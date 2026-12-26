@@ -180,7 +180,7 @@ Users can adjust global regex rules and task-local rules in "Task presets". When
 
 ### ENA Planner
 
-ENA Planner is now integrated through the `planner` task preset. For deeper implementation and flow details, see the [ENA Planner feature doc](../features/ena-planner.md). It can use:
+ENA Planner is now integrated through the `planner` task preset. For deeper implementation and flow details, see the [ENA Planner feature doc](../features/ena-planner.en.md). It can use:
 
 - Character card blocks.
 - World info blocks.
@@ -197,7 +197,7 @@ Recommendations:
 
 ### Hide old turns and render limit
 
-These are two separate features; for deeper implementation and boundary details, see the [Hide old turns and render limit feature doc](../features/hide-and-render.md):
+These are two separate features; for deeper implementation and boundary details, see the [Hide old turns and render limit feature doc](../features/hide-and-render.en.md):
 
 - **Hide old turns**
   - Controls context tokens.
@@ -217,7 +217,7 @@ Important notes:
 
 ### Native acceleration
 
-Native acceleration is currently a gradual rollout capability. For deeper implementation and fallback strategy details, see the [Native acceleration feature doc](../features/native-acceleration.md). It covers:
+Native acceleration is currently a gradual rollout capability. For deeper implementation and fallback strategy details, see the [Native acceleration feature doc](../features/native-acceleration.en.md). It covers:
 
 - Graph layout.
 - Persist Delta.

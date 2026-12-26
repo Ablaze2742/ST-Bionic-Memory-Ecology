@@ -1,5 +1,7 @@
 # ENA Planner
 
+**中文** · [English](ena-planner.en.md)
+
 ENA Planner 是 ST-BME 内置的可选剧情规划能力，默认关闭，只有用户显式启用后才介入新消息发送。它不是另一套记忆系统：规划会读取 BME 召回结果，正常生成仍由 BME 的召回与持久化管线负责。
 
 实现入口：`ena-planner/`、`runtime/planner-recall-controller.js`、`runtime/reroll-recall-input.js`、`runtime/generation-recall-transactions.js`、`ui/panel-ena-sections.js`。

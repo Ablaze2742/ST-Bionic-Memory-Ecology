@@ -1,5 +1,7 @@
 # 隐藏旧楼层与渲染限制
 
+**中文** · [English](hide-and-render.en.md)
+
 为了控制超长聊天的提示词成本，ST-BME 可以隐藏旧楼层、限制聊天区渲染。本文档说明这两个机制，以及它们与历史安全的关键交互。
 
 实现：`ui/hide-engine.js`、`ui/message-render-limit.js`。

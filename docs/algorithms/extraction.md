@@ -1,5 +1,7 @@
 # 提取算法
 
+**中文** · [English](extraction.en.md)
+
 写入链路的核心：助手回复落地后，把新对话提炼成图谱节点与关系。
 
 运行时入口是自动提取计划 `resolveAutoExtractionPlanController()`（`maintenance/extraction-controller.js`），核心提取是 `extractMemories()`（`maintenance/extractor.js`）。

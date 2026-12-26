@@ -1,5 +1,7 @@
 # 架构总览
 
+**中文** · [English](overview.en.md)
+
 ST-BME 是一个 SillyTavern 第三方前端扩展：在聊天进行时，把对话提炼成一张**记忆图谱**（节点 + 关系），并在生成前把相关记忆召回、注入回提示词。
 
 `manifest.json` 指向 `index.js`（主入口/编排层）和 `style.css`。

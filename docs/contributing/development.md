@@ -1,5 +1,7 @@
 # 本地开发
 
+**中文** · [English](development.en.md)
+
 ## 安装依赖
 
 ```bash

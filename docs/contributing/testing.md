@@ -1,5 +1,7 @@
 # 测试
 
+**中文** · [English](testing.en.md)
+
 ST-BME 的测试是 Node 回归测试（`tests/*.mjs`），`npm run test:stable` 自动扫描运行。本文档说明测试分类和两道关键防线。
 
 ## 测试分类

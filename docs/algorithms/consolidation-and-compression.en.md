@@ -60,14 +60,16 @@ Compression flow: take the active nodes of a given type and level, sorted by seq
 
 `sleepCycle()` (`compressor.js`). Auto trigger: `enableSleepCycle` (default false) and `extractionCount % sleepEveryN === 0` (default 10).
 
-Skipped: `synopsis`/`rule`/`thread` types, `importance >= 8`, and nodes created less than 1 hour ago.
+The unit of time is the chat turn (1 message = 1 turn), not real time: "now" is the latest floor the graph has processed (`graph.lastProcessedSeq`, overridable via `settings.currentTurn`), so leaving a chat for a week does not age memories. With no usable turn, nothing is forgotten.
 
-Retention value calculation:
+Skipped: `synopsis`/`rule`/`thread` types, `importance >= 8`, and nodes whose source floor is less than 10 turns old (a grace period, adjustable with `forgetGraceTurns`).
+
+Retention value calculation (`k = recallTurnsPerDay`, default 30):
 
 ```
-ageHours       = (now - createdTime) / 3600000
-recency        = 1 / (1 + log10(1 + ageHours))
-accessFreq     = accessCount / max(1, ageHours / 24)
+ageTurns       = max(0, nowTurn - node.seq)
+recency        = 1 / (1 + log10(1 + ageTurns))
+accessFreq     = accessCount / max(1, ageTurns / k)
 retentionValue = (importance / 10) × recency × (1 + accessFreq)
 ```
 

@@ -137,6 +137,21 @@ Backend index mode reuses SillyTavern's embedding provider:
 | 启用反思 | `true` | Periodically summarize long-term trends |
 | 启用自动压缩 | `true` | Compress similar memories by extraction cycle |
 
+### Priming (experimental)
+
+Set in the panel under Config → Recall → "Priming (experimental)"; the table also lists the underlying setting keys. The unit of time is the chat turn (1 message = 1 turn). For the underlying math, see [`../algorithms/diffusion-and-dynamics.md`](../algorithms/diffusion-and-dynamics.en.md).
+
+| Setting key | Default | Notes |
+| --- | --- | --- |
+| `recallEnablePriming` | `false` | Add an ACT-R priming term to hybrid scoring: memories that are recalled often and recently are easier to recall again |
+| `recallPrimingWeight` | `0.1` | Weight of the priming term |
+| `recallPrimingDecay` | `0.5` | Decay rate d; higher forgets faster |
+| `recallEnableLearnedLinks` | `false` | Existing links between memories recalled together gain a learned strength (the original strength is untouched) |
+| `recallLearnedLinkRate` / `recallLearnedLinkLambda` | `0.02` / `0.995` | Gain per co-recall / per-turn decay factor |
+| `recallTurnsPerDay` | `30` | How many turns count as one "day", used for recall time decay and active forgetting |
+
+Recall no longer raises a node's `importance`; time decay and active forgetting are always counted in chat turns and are not affected by real time.
+
 ### Task presets and regex cleanup
 
 Task preset types:

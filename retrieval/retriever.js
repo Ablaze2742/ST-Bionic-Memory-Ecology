@@ -4,7 +4,18 @@
 
 import { debugLog } from "../runtime/debug-logging.js";
 import { diffuseAndRank } from "./diffusion.js";
-import { hybridScore, reinforceAccessBatch } from "./dynamics.js";
+import {
+  hybridScore,
+  primingScore,
+  recordAccessTurn,
+  reinforceAccessBatch,
+  resolveCurrentTurn,
+  strengthenCoRecalledEdges,
+} from "./dynamics.js";
+import {
+  markGraphPersistEdgeUpsert,
+  markGraphPersistNodeUpsert,
+} from "../runtime/runtime-state.js";
 import {
   buildTemporalAdjacencyMap,
   getActiveNodes,
@@ -1067,6 +1078,15 @@ export async function retrieve({
   const diffusionTopK = clampPositiveInt(options.diffusionTopK, 100);
   const llmCandidatePool = clampPositiveInt(options.llmCandidatePool, 30);
   const weights = options.weights ?? {};
+  // 启动效应（priming）与 turn 计时：1 turn = 1 条聊天消息
+  const currentTurn = resolveCurrentTurn(options.currentTurn, graph);
+  const turnsPerDay = clampPositiveInt(options.turnsPerDay, 30);
+  const enablePriming = options.enablePriming ?? false;
+  const primingWeight = clampRange(options.primingWeight, 0.1, 0, 10);
+  const primingDecay = clampRange(options.primingDecay, 0.5, 0, 5);
+  const enableLearnedLinks = options.enableLearnedLinks ?? false;
+  const learnedLinkRate = clampRange(options.learnedLinkRate, 0.02, 0, 1);
+  const learnedLinkLambda = clampRange(options.learnedLinkLambda, 0.995, 0, 1);
   const enableVisibility = options.enableVisibility ?? false;
   const visibilityFilter = options.visibilityFilter ?? null;
   const enableCrossRecall = options.enableCrossRecall ?? false;
@@ -1587,6 +1607,9 @@ export async function retrieve({
       const adjacencyMap = buildTemporalAdjacencyMap(graph, {
         includeTemporalLinks: enableTemporalLinks,
         temporalLinkStrength,
+        enableLearnedLinks,
+        currentTurn,
+        learnedLambda: learnedLinkLambda,
       });
       retrievalMeta.temporalSyntheticEdgeCount =
         Number(adjacencyMap.syntheticEdgeCount) || 0;
@@ -1700,10 +1723,18 @@ export async function retrieve({
         lexicalScore,
         importance: node.importance,
         createdTime: node.createdTime,
+        seq: node.seq,
+        currentTurn,
+        turnsPerDay,
+        priming:
+          enablePriming && currentTurn !== undefined
+            ? primingScore(node, currentTurn, primingDecay)
+            : 0,
       },
       {
         ...weights,
         lexicalWeight: enableLexicalBoost ? lexicalWeight : 0,
+        primingWeight: enablePriming ? primingWeight : 0,
       },
     );
     const scopeBucket = enableScopedMemory
@@ -2104,7 +2135,22 @@ export async function retrieve({
     }
   }
 
-  reinforceAccessBatch(selectedNodes);
+  reinforceAccessBatch(selectedNodes, currentTurn);
+  if (currentTurn !== undefined) {
+    if (enablePriming) {
+      for (const node of selectedNodes) {
+        markGraphPersistNodeUpsert(graph, node, "recall-priming", "retrieval.priming");
+      }
+    }
+    if (enableLearnedLinks) {
+      strengthenCoRecalledEdges(graph, selectedNodes, currentTurn, {
+        eta: learnedLinkRate,
+        lambda: learnedLinkLambda,
+        onEdgeChanged: (edge) =>
+          markGraphPersistEdgeUpsert(graph, edge, "co-recall-learning", "retrieval.hebbian"),
+      });
+    }
+  }
 
   debugLog(`[ST-BME] 检索完成: 选中 ${selectedNodeIds.length} 个节点`);
 
@@ -2124,6 +2170,10 @@ export async function retrieve({
     for (const c of candidates) {
       if (Math.random() < probability) {
         selectedNodeIds.push(c.id);
+        if (enablePriming && currentTurn !== undefined) {
+          recordAccessTurn(c, currentTurn);
+          markGraphPersistNodeUpsert(graph, c, "recall-priming", "retrieval.priming");
+        }
         debugLog(
           `[ST-BME] 概率触发: ${c.fields?.name || c.fields?.summary || c.id}`,
         );

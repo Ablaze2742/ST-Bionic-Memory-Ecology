@@ -511,6 +511,25 @@ export function buildAdjacencyMap(graph) {
 }
 
 /**
+ * 边的有效强度：min(1, strength + learned × λ^(t - learnedSeq))
+ * learned 是召回共现学到的、按 turn 懒衰减的独立强度；strength 本身不被修改。
+ *
+ * @param {object} edge
+ * @param {number} [turn] - 当前 turn；缺省时只返回 strength
+ * @param {number} [lambda=0.995]
+ * @returns {number}
+ */
+export function getEffectiveEdgeStrength(edge, turn = undefined, lambda = 0.995) {
+  const base = Number(edge?.strength) || 0;
+  const learned = Number(edge?.learned) || 0;
+  const t = Number(turn);
+  if (learned <= 0 || !Number.isFinite(t)) return base;
+  const learnedSeq = Number(edge.learnedSeq);
+  const since = Number.isFinite(learnedSeq) ? Math.max(0, t - learnedSeq) : 0;
+  return Math.min(1, base + learned * Math.pow(lambda, since));
+}
+
+/**
  * 构建时序感知邻接表（过滤失效边）
  * Graphiti 启发：只纳入 "当前有效" 的边
  * @param {GraphState} graph
@@ -523,6 +542,10 @@ export function buildTemporalAdjacencyMap(graph, options = {}) {
     graph.nodes.filter((node) => !node.archived).map((node) => node.id),
   );
   const includeTemporalLinks = options.includeTemporalLinks !== false;
+  const learnedTurn = options.enableLearnedLinks ? options.currentTurn : undefined;
+  const learnedLambda = Number.isFinite(Number(options.learnedLambda))
+    ? Number(options.learnedLambda)
+    : 0.995;
   const temporalLinkStrength = Math.max(
     0,
     Math.min(1, Number(options.temporalLinkStrength) || 0.2),
@@ -534,7 +557,13 @@ export function buildTemporalAdjacencyMap(graph, options = {}) {
       continue;
     }
 
-    addAdjacencyPair(adj, edge.fromId, edge.toId, edge.strength, edge.edgeType);
+    addAdjacencyPair(
+      adj,
+      edge.fromId,
+      edge.toId,
+      getEffectiveEdgeStrength(edge, learnedTurn, learnedLambda),
+      edge.edgeType,
+    );
   }
 
   if (includeTemporalLinks && temporalLinkStrength > 0) {

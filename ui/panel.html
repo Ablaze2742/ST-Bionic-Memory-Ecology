@@ -2452,6 +2452,97 @@
                           </div>
                         </div>
                         <div class="bme-config-subgroup">
+                          <div class="bme-config-subgroup-title" data-i18n="panel.recall.primingTitle">启动效应（实验性）</div>
+                          <div class="bme-config-subgroup-desc" data-i18n="panel.recall.primingDesc">
+                            让经常被召回、最近被召回的记忆更容易再次出现，并让一起被召回的记忆之间的链接逐渐变强。时间按聊天楼层（1 条消息 = 1 turn）计算。
+                          </div>
+                          <label
+                            class="bme-inline-checkbox"
+                            for="bme-setting-recall-priming-enabled"
+                          >
+                            <input
+                              id="bme-setting-recall-priming-enabled"
+                              type="checkbox"
+                            />
+                            <span data-i18n="panel.recall.enablePriming">启用启动效应评分</span>
+                          </label>
+                          <div class="bme-config-row">
+                            <label for="bme-setting-recall-priming-weight" data-i18n="panel.recall.primingWeight"
+                              >启动效应权重</label
+                            >
+                            <input
+                              id="bme-setting-recall-priming-weight"
+                              class="bme-config-input"
+                              type="number"
+                              min="0"
+                              max="10"
+                              step="0.01"
+                            />
+                          </div>
+                          <div class="bme-config-row">
+                            <label for="bme-setting-recall-priming-decay" data-i18n="panel.recall.primingDecay"
+                              >启动效应衰减率 d</label
+                            >
+                            <input
+                              id="bme-setting-recall-priming-decay"
+                              class="bme-config-input"
+                              type="number"
+                              min="0"
+                              max="5"
+                              step="0.05"
+                            />
+                          </div>
+                          <label
+                            class="bme-inline-checkbox"
+                            for="bme-setting-recall-learned-links-enabled"
+                          >
+                            <input
+                              id="bme-setting-recall-learned-links-enabled"
+                              type="checkbox"
+                            />
+                            <span data-i18n="panel.recall.enableLearnedLinks">启用链接学习</span>
+                          </label>
+                          <div class="bme-config-row">
+                            <label for="bme-setting-recall-learned-link-rate" data-i18n="panel.recall.learnedLinkRate"
+                              >链接学习增量（每次共同召回）</label
+                            >
+                            <input
+                              id="bme-setting-recall-learned-link-rate"
+                              class="bme-config-input"
+                              type="number"
+                              min="0"
+                              max="1"
+                              step="0.01"
+                            />
+                          </div>
+                          <div class="bme-config-row">
+                            <label for="bme-setting-recall-learned-link-lambda" data-i18n="panel.recall.learnedLinkLambda"
+                              >链接学习每 turn 衰减系数</label
+                            >
+                            <input
+                              id="bme-setting-recall-learned-link-lambda"
+                              class="bme-config-input"
+                              type="number"
+                              min="0"
+                              max="1"
+                              step="0.005"
+                            />
+                          </div>
+                          <div class="bme-config-row">
+                            <label for="bme-setting-recall-turns-per-day" data-i18n="panel.recall.turnsPerDay"
+                              >多少 turn 算“一天”（时间衰减/主动遗忘）</label
+                            >
+                            <input
+                              id="bme-setting-recall-turns-per-day"
+                              class="bme-config-input"
+                              type="number"
+                              min="1"
+                              max="1000"
+                              step="1"
+                            />
+                          </div>
+                        </div>
+                        <div class="bme-config-subgroup">
                           <div class="bme-config-subgroup-title">DPP 与共现补强</div>
                           <div class="bme-config-subgroup-desc">
                             用来减少重复候选，并在需要时轻推经常一起出现的相关节点。

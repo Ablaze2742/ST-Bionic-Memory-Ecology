@@ -90,7 +90,7 @@ fresh `normal` 发送仍走正常输入选择与召回计算路径；no-new-user
 
 ## 12. 访问强化与概率召回
 
-- **访问强化**（`reinforceAccessBatch`）：被选中的节点 `accessCount += 1`、`importance += 0.1`（上限 10）、更新 `lastAccessTime`。见 [`diffusion-and-dynamics.md`](diffusion-and-dynamics.md)。
+- **访问强化**（`reinforceAccessBatch`）：被选中的节点 `accessCount += 1`、记录本次召回的 turn（`accessSeqs`）、更新 `lastAccessTime`；`importance` 不再被召回改变。见 [`diffusion-and-dynamics.md`](diffusion-and-dynamics.md)。
 - **概率召回**（`enableProbRecall`，默认关）：在已选节点之外，从 `importance >= 6`、非 synopsis/rule 的活跃节点里按重要度取前 3，每个以 `probRecallChance`（夹在 `[0.01, 0.5]`）的概率额外纳入。
 
 > 注意：没有"是否运行召回"的随机决策——召回是否运行只由确定性门禁决定（无图谱/未启用/空聊天/无用户输入/图谱不可读/历史恢复未就绪则跳过）。"概率"只作用于额外记忆的注入。
